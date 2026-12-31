@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Sky · C++ inference for Linux</title>
+<style>
+body{margin:0;background:#f8fbfc;color:#153949;font:1.1rem/1.6 system-ui,sans-serif}
+header{height:clamp(9rem,25vw,21rem);background:#76b4c2 url(sky-banner.png) center bottom/cover}
+main{max-width:39rem;margin:2rem auto 5rem;padding:0 1.25rem}
+h1{font:clamp(3rem,9vw,5rem)/1 Georgia,serif;letter-spacing:-.045em;margin:0}
+a{color:#065977;text-underline-offset:.2em}
+nav{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;margin:1.6rem 0}
+nav a:first-child{background:#08516c;color:white;padding:.7rem 1.2rem;border-radius:.45rem;text-decoration:none;font-weight:600}
+nav a:first-child:hover{background:#153949}
+a:focus-visible{outline:3px solid #bd5610;outline-offset:5px}
+code{background:#e3eff2;padding:.15em .3em;overflow-wrap:anywhere}
+</style>
+<header></header>
+<main>
+  <h1>Install Sky</h1>
+  <p>Run inference on Linux x86-64 with the CPU or CUDA plugin. Sky builds from source and installs in your home directory.</p>
+  <nav aria-label="Installer">
+    <a href="install.sh" download="install.sh">Download install.sh</a>
+    <a href="https://github.com/Summer110622/Sky/blob/main/install.sh">Review the script</a>
+  </nav>
+  <p>Or download from your terminal:</p>
+  <p><code>curl -fsSLO https://summer110622.github.io/Sky/install.sh</code></p>
+  <p>You’ll need Git, GNU Make, and a C++17 compiler. The installer fetches a pinned revision of the <a href="https://github.com/Summer110622/Sky">Sky repository</a>.</p>
+  <p>From the download directory, run one command:</p>
+  <ul>
+    <li><code>sh install.sh cpu</code> for CPU inference</li>
+    <li><code>sh install.sh cuda</code> for NVIDIA GPUs with the CUDA Toolkit</li>
+    <li><code>sh install.sh core</code> for the runtime alone</li>
+  </ul>
+  <p>Check installed plugins with <code>~/.local/bin/apinfer list</code>.</p>
+</main>
+</html>
