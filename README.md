@@ -1,68 +1,72 @@
+![White clouds rising against a blue sky](docs/assets/sky-banner.png)
+
 # Sky
 
-Sky は Linux x86-64 向けの C++17 推論エンジンです。CLI `apinfer` がモデルを読み込み、
-各演算を共有ライブラリに渡します。CPU と CUDA は個別に導入・削除できます。
-推論時に Python は不要です。
+Sky is a C++17 inference engine for Linux x86-64. Build the runtime once, then install only the kernels you need. CPU and CUDA kernels ship as separate plugins, so you can switch backends without rebuilding the runtime. Inference requires no Python.
 
-## CPU で試す
+The `apinfer` CLI runs the model and shows which plugin handled each operation. Both plugins support dense FP32 linear layers and ReLU.
 
-GNU Make と C++17 コンパイラを用意し、リポジトリのルートで実行します。
-`make` だけなら本体だけをビルドします。
+## Run your first model on CPU
+
+You’ll need GNU Make and a C++17 compiler. From the repository root, build the runtime and the CPU plugin:
 
 ```sh
 make
 make cpu-ref
 export APINFER_PLUGINS="$PWD/build/installed"
 build/apinfer install build/packages/cpu-ref
-build/apinfer list
-build/apinfer doctor
 build/apinfer run examples/source-mlp --expect examples/source-mlp/expected.txt
-build/apinfer run examples/source-mlp --plugin cpu-ref
-build/apinfer remove cpu-ref
 ```
 
-サンプルは `linear → relu → linear` の順で実行し、各ノードの提供元と
-8 件 × 2 クラスのスコアを表示します。`--expect` は許容誤差を超えると失敗します。
-[入力・重みの形式](examples/source-mlp/README.md)
+Look for `plugin=cpu-ref` on all three nodes and `expect ok` at the end of the score check. The [example classifier](examples/source-mlp/README.md) runs `linear → relu → linear` on eight inputs and produces two scores per input. If any score falls outside the allowed tolerance, the command exits with an error.
 
-## CUDA を使う
+## Run the same model on CUDA
 
-NVIDIA GPU、対応するドライバ、CUDA Toolkit（`nvcc`）が必要です。
-CPU プラグインは不要です。上の手順で本体を作成済みなら再ビルドを省けます。
+You’ll need an NVIDIA GPU with a compatible driver and the CUDA Toolkit (`nvcc`) to build the plugin. You can start here without installing the CPU plugin. If you already built the runtime, `make cuda` is enough.
 
 ```sh
 make core cuda
 export APINFER_PLUGINS="$PWD/build/installed"
 build/apinfer install build/packages/cuda
 build/apinfer run examples/source-mlp --plugin cuda --expect examples/source-mlp/expected.txt
-build/apinfer remove cuda
 ```
 
-`--plugin` を省略すると、対応する候補を優先度順に選びます。
-明示指定したプラグインが使えない場合は理由を表示して終了します。
-`doctor` はマニフェストと環境を調べます。実際の推論は `run` で確認してください。
+## Select and manage plugins
 
-## 構成とテスト
-
-| 場所 | 内容 |
-| --- | --- |
-| [core](core/) | CLI、モデル実行、プラグイン管理 |
-| [sdk](sdk/apinfer_plugin.h) | バージョン付き C ABI とテンソルの扱い |
-| [plugins/cpu-ref](plugins/cpu-ref/) | C++ の FP32 参照実装 |
-| [plugins/cuda](plugins/cuda/) | CUDA C++ の FP32 実装 |
-| [tests/legacy](tests/legacy/) | 旧 API の回帰テスト専用コード |
-
-配布単位は `build/packages/<id>/` 内の `plugin.manifest` と `.so` です。
-共有ライブラリは本体と同じ権限で動くため、信頼できるものだけを導入してください。
+By default, Sky picks a compatible plugin for each operation in priority order. Use `--plugin` to require a specific backend. If that backend is unavailable, Sky reports the reason and exits without falling back.
 
 ```sh
-make check       # GPU 不要。本体、CPU、回帰テスト、CUDA のホスト側算術
-make test-cpu    # 一時ディレクトリで導入・自動選択・明示指定・削除を確認
-make test-cuda   # GPU 実機で CUDA 単体および同じ導入・削除手順を確認
-make test-both   # 両構成のテスト前後で本体の SHA-256 が一致することも確認
+build/apinfer list
+build/apinfer doctor
+build/apinfer run examples/source-mlp --plugin cpu-ref
+build/apinfer remove cpu-ref
 ```
 
-`run --bench` の A−B は通常実行とプラグイン関数表経由の差です。
-両経路とも関数表を通るため、カーネル直呼びとの比較には使えません。
+`doctor` checks plugin manifests and the environment. Use `run` to verify that a plugin can execute the model. To remove the CUDA plugin, run `build/apinfer remove cuda`.
 
-[MIT License](LICENSE)
+Each package in `build/packages/<id>/` contains a `plugin.manifest` and a shared library (`.so`). **Install only plugins you trust.** They run in the same process and with the same permissions as `apinfer`.
+
+## Tests and benchmarks
+
+```sh
+make check       # Core, CPU, legacy, and CUDA host-side checks; no GPU required
+make test-cpu    # Install, run with automatic and explicit selection, then remove
+make test-cuda   # Run the CUDA checks and the same lifecycle on an NVIDIA GPU
+make test-both   # Verify the runtime's SHA-256 stays unchanged across both tests
+```
+
+`apinfer run MODEL --bench` reports the difference between a normal session (A) and calls through the plugin function table (B). Both paths use the function table, so A − B measures host overhead and excludes the cost of the table itself.
+
+## Repository guide
+
+| Path | Contents |
+| --- | --- |
+| [core/](core/) | CLI, model execution, and plugin management |
+| [sdk/apinfer_plugin.h](sdk/apinfer_plugin.h) | Versioned C ABI and tensor interface for plugin authors |
+| [plugins/cpu-ref/](plugins/cpu-ref/) | FP32 reference kernels in C++ |
+| [plugins/cuda/](plugins/cuda/) | FP32 kernels in CUDA C++ |
+| [tests/legacy/](tests/legacy/) | Regression tests for the original API |
+
+## License
+
+Sky is available under the [MIT License](LICENSE).
