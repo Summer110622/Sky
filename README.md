@@ -6,7 +6,20 @@ Sky is a C++17 inference engine for Linux x86-64. Build the runtime once, then i
 
 The `apinfer` CLI runs the model and shows which plugin handled each operation. Both plugins support dense FP32 linear layers and ReLU.
 
-## Run your first model on CPU
+## Install Sky
+
+**[Download install.sh](https://summer110622.github.io/Sky/install.sh)** · [Installation guide](https://summer110622.github.io/Sky/) · [Review the script](install.sh)
+
+On Linux x86-64, you’ll need Git, GNU Make, and a C++17 compiler.
+
+```sh
+curl -fsSLO https://summer110622.github.io/Sky/install.sh
+sh install.sh cpu
+```
+
+If you downloaded the file in your browser, skip the first command. Choose `cuda` instead of `cpu` for NVIDIA GPUs, or `core` for the runtime alone. The installer reuses an existing `~/.local/bin/apinfer` and leaves your shell profile unchanged. Run `~/.local/bin/apinfer list` to see installed plugins.
+
+## Build from source and run your first model on CPU
 
 You’ll need GNU Make and a C++17 compiler. From the repository root, build the runtime and the CPU plugin:
 
