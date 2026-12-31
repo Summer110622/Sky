@@ -1,0 +1,11 @@
+schema 1
+id cuda
+api 1
+version 1.0.0
+device cuda
+priority 20
+platform linux-x86_64
+library cuda.so
+requires_any_path /dev/nvidiactl
+kernel linear dense f32
+kernel relu dense f32

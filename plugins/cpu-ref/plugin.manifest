@@ -1,0 +1,10 @@
+schema 1
+id cpu-ref
+api 1
+version 1.0.0
+device cpu
+priority 10
+platform linux-x86_64
+library cpu-ref.so
+kernel linear dense f32
+kernel relu dense f32

@@ -1,0 +1,6 @@
+/build/
+/.plugin-build/
+/tests/legacy/.plugin-build/
+*.o
+*.so
+*.a
